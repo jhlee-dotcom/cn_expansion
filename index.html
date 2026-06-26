@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>중국 진출 사다리 진단 — 우리 회사는 몇 단?</title>
+<style>
+  :root{
+    --ink:#1A1A2E; --cherry:#C0392B; --gold:#C99A3A; --paper:#FBF7F2;
+    --slate:#5A5A6E; --mist:#EFE8DF; --green:#2C7A51; --line:#E2D9CD;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    background:var(--paper); color:var(--ink); line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:760px; margin:0 auto; padding:0 20px 80px}
+  /* hero */
+  header{
+    background:var(--ink); color:#fff; padding:46px 20px 40px; text-align:center; position:relative; overflow:hidden;
+  }
+  header .han{
+    position:absolute; right:-10px; top:-30px; font-size:200px; font-weight:800;
+    color:var(--cherry); opacity:.13; font-family:"Times New Roman",serif; line-height:1; user-select:none;
+  }
+  header .eyebrow{font-size:12px; letter-spacing:3px; color:var(--gold); font-weight:700; margin-bottom:12px}
+  header h1{font-size:30px; font-weight:800; letter-spacing:-.5px; line-height:1.25; position:relative}
+  header p{margin-top:12px; color:#C9C9D6; font-size:15px; position:relative}
+  /* progress */
+  .progress{position:sticky; top:0; z-index:20; background:rgba(251,247,242,.95); backdrop-filter:blur(6px);
+    padding:14px 20px; border-bottom:1px solid var(--line)}
+  .progress .bar{height:7px; background:var(--mist); border-radius:99px; overflow:hidden; max-width:760px; margin:0 auto}
+  .progress .fill{height:100%; width:0; background:linear-gradient(90deg,var(--cherry),var(--gold)); transition:width .35s ease}
+  .progress .lbl{max-width:760px;margin:8px auto 0; font-size:12px; color:var(--slate); display:flex; justify-content:space-between}
+  /* step */
+  .stage{padding-top:30px}
+  .step{display:none}
+  .step.active{display:block; animation:fade .4s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .stepnum{font-size:13px; color:var(--cherry); font-weight:700; letter-spacing:1px}
+  .steptitle{font-size:22px; font-weight:800; margin:6px 0 4px}
+  .stepsub{color:var(--slate); font-size:14px; margin-bottom:20px}
+  /* check items */
+  .items{display:flex; flex-direction:column; gap:10px}
+  .item{
+    display:flex; align-items:flex-start; gap:13px; padding:15px 16px; background:#fff;
+    border:1.5px solid var(--line); border-radius:13px; cursor:pointer; transition:all .15s ease; user-select:none;
+  }
+  .item:hover{border-color:var(--gold)}
+  .item.on{border-color:var(--cherry); background:#FCF4F2}
+  .item .box{
+    flex:0 0 22px; height:22px; border:2px solid var(--slate); border-radius:6px; margin-top:1px;
+    display:flex; align-items:center; justify-content:center; transition:all .15s ease;
+  }
+  .item.on .box{background:var(--cherry); border-color:var(--cherry)}
+  .item .box svg{width:13px; height:13px; opacity:0; transition:opacity .15s}
+  .item.on .box svg{opacity:1}
+  .item .txt{font-size:15px; padding-top:1px}
+  /* nav */
+  .nav{display:flex; gap:12px; margin-top:26px}
+  button{font-family:inherit; font-size:15px; font-weight:700; border:none; border-radius:11px; padding:15px 22px; cursor:pointer; transition:all .15s}
+  .btn-next{background:var(--ink); color:#fff; flex:1}
+  .btn-next:hover{background:#2A2A45}
+  .btn-back{background:transparent; color:var(--slate); border:1.5px solid var(--line)}
+  .btn-back:hover{border-color:var(--slate)}
+  /* industry select */
+  .chips{display:flex; flex-wrap:wrap; gap:10px}
+  .chip{padding:12px 18px; background:#fff; border:1.5px solid var(--line); border-radius:99px; cursor:pointer; font-size:14px; font-weight:600; transition:all .15s}
+  .chip:hover{border-color:var(--gold)}
+  .chip.on{background:var(--ink); color:#fff; border-color:var(--ink)}
+  /* result */
+  .result-ladder{display:flex; align-items:flex-end; gap:7px; height:160px; margin:26px 0 10px}
+  .rung{flex:1; background:var(--mist); border-radius:8px 8px 0 0; position:relative; transition:all .5s ease; display:flex; align-items:flex-start; justify-content:center; padding-top:8px}
+  .rung span{font-size:12px; font-weight:700; color:var(--slate)}
+  .rung.you{background:var(--cherry)}
+  .rung.you span{color:#fff}
+  .rung.done{background:var(--gold)}
+  .rung.done span{color:#fff}
+  .verdict{background:var(--ink); color:#fff; border-radius:16px; padding:26px; margin-top:10px}
+  .verdict .big{font-size:14px; color:var(--gold); font-weight:700; letter-spacing:1px}
+  .verdict .stage-name{font-size:28px; font-weight:800; margin:4px 0 12px}
+  .verdict p{color:#D8D8E0; font-size:15px}
+  .action-card{background:#fff; border:1.5px solid var(--line); border-radius:14px; padding:22px; margin-top:16px}
+  .action-card h3{font-size:13px; color:var(--cherry); font-weight:700; letter-spacing:1px; margin-bottom:8px}
+  .action-card .a-title{font-size:19px; font-weight:800; margin-bottom:8px}
+  .action-card p{font-size:15px; color:var(--slate)}
+  .ind-note{background:#FCF4F2; border-radius:12px; padding:18px; margin-top:14px; font-size:14px}
+  .ind-note b{color:var(--cherry)}
+  .dl{display:flex; gap:12px; margin-top:24px; flex-wrap:wrap}
+  .dl button{flex:1; min-width:180px}
+  .btn-dl{background:var(--green); color:#fff}
+  .btn-restart{background:transparent; color:var(--slate); border:1.5px solid var(--line)}
+  footer{text-align:center; color:var(--slate); font-size:13px; margin-top:40px; padding-top:24px; border-top:1px solid var(--line)}
+  .hidden{display:none!important}
+  @media print{
+    .progress,.nav,.dl,header .han{display:none!important}
+    body{background:#fff}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="han">中</div>
+  <div class="eyebrow">중국 진출 자가진단</div>
+  <h1>우리 회사는 사다리의<br>몇 단에 서 있을까?</h1>
+  <p>5단계 · 약 2분 · 끝나면 다음 한 칸과 액션을 알려드립니다</p>
+</header>
+
+<div class="progress">
+  <div class="bar"><div class="fill" id="fill"></div></div>
+  <div class="lbl"><span id="plbl">시작</span><span id="pcnt">0 / 6</span></div>
+</div>
+
+<div class="wrap">
+<div class="stage">
+
+  <!-- STEP 0: industry -->
+  <div class="step active" data-step="0">
+    <div class="stepnum">STEP 0</div>
+    <div class="steptitle">우리 회사는 어떤 유형인가요?</div>
+    <div class="stepsub">유형에 맞춘 맞춤 조언을 드리기 위해서예요. 가장 가까운 하나를 고르세요.</div>
+    <div class="chips" id="indChips">
+      <div class="chip" data-ind="sw">AI · SW · 플랫폼</div>
+      <div class="chip" data-ind="content">콘텐츠 · 앱 서비스</div>
+      <div class="chip" data-ind="beauty">뷰티 · 헬스케어 · 소비재</div>
+      <div class="chip" data-ind="deeptech">하드웨어 · 딥테크 · 제조</div>
+    </div>
+    <div class="nav">
+      <button class="btn-next" id="startBtn" disabled style="opacity:.5">유형을 선택하세요</button>
+    </div>
+  </div>
+
+  <!-- STEPS 1-5 injected by JS -->
+  <div id="stepHost"></div>
+
+  <!-- RESULT -->
+  <div class="step" data-step="result">
+    <div class="stepnum">진단 결과</div>
+    <div class="steptitle" style="margin-bottom:2px">당신의 현재 위치</div>
+    <div class="result-ladder" id="ladder"></div>
+    <div class="verdict">
+      <div class="big" id="vStage">— 단</div>
+      <div class="stage-name" id="vName"></div>
+      <p id="vDesc"></p>
+    </div>
+    <div class="action-card">
+      <h3>다음 한 칸으로 — 이번 주 액션</h3>
+      <div class="a-title" id="aTitle"></div>
+      <p id="aDesc"></p>
+    </div>
+    <div class="ind-note" id="indNote"></div>
+    <div class="dl">
+      <button class="btn-dl" onclick="downloadResult()">결과 저장 (텍스트)</button>
+      <button class="btn-restart" onclick="location.reload()">다시 진단</button>
+    </div>
+    <footer>
+      이정훈 · 한성대학교 산학협력단장 · 산학연구처장 · 캠퍼스타운사업단장<br>
+      중국은 '진출'하는 절벽이 아니라, 한 칸씩 올라가는 계단입니다.
+    </footer>
+  </div>
+
+</div>
+</div>
+
+<script>
+const CHECK = `<svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+const STEPS = [
+  { n:1, name:"입장권", title:"1단 · 입장권", sub:"중국 시장이 우리를 '검증된 팀'으로 인정하게 만드는 단계",
+    items:[
+      "중국(또는 한·중·일) 관련 창업대회·경진대회를 구체적으로 알고 있다",
+      "우리 제품·기술을 중국 심사 기준에 맞춰 한 장으로 설명할 수 있다",
+      "중국 대회에 지원했거나 지원을 준비 중이다",
+      "대회 예선·서류심사를 통과한 경험이 있다",
+      "중국 측 공식 무대(대회·포럼)에서 발표(피칭·로드쇼)한 적이 있다",
+    ]},
+  { n:2, name:"협상", title:"2단 · 협상 테이블", sub:"입상의 신뢰가 식기 전에 현지 투자자·파트너와 연결되는 단계",
+    items:[
+      "대회·행사 현장에서 중국 투자자/기업과 직접 미팅한 적이 있다",
+      "현지 투자기관(펀드)·바이어와 명함·연락처를 교환했다",
+      "중국 측 관계자와 후속 미팅(온라인 포함)을 이어가고 있다",
+      "중국 시장용 IR 자료·소개서(중문/영문)를 갖추고 있다",
+      "현지 파트너 후보를 실제로 검증(평판·실체)해 본 적이 있다",
+    ]},
+  { n:3, name:"공식기록", title:"3단 · 공식 기록", sub:"개인 인맥이 아니라 제도·문서가 우리를 기억하게 만드는 단계",
+    items:[
+      "중국 측 기관·기업과 MOU·협약을 체결했거나 논의 중이다",
+      "기술이전·공동개발·총판 등 '문서화된 관계'가 있다",
+      "중국 정부·공공 플랫폼(유치 포털, 협회 명단 등)에 등재됐다",
+      "중국 상표·특허 출원을 검토하거나 진행했다",
+      "계약·협약 조건을 검토할 자문(법률·통관·인증) 창구가 있다",
+    ]},
+  { n:4, name:"거점", title:"4단 · 거점", sub:"매번 맨땅에서 시작하지 않고, 현지 거점으로 재진입하는 단계",
+    items:[
+      "중국에 반복 활용할 거점·파트너(ICC·인큐베이터 등)가 있다",
+      "같은 시장에 2회 이상 진입(대회·전시·미팅)한 경험이 있다",
+      "현지 협력기관을 통해 시장조사·바이어 발굴을 이어가고 있다",
+      "중국 출장·진출 시 의지할 현지 네트워크가 있다",
+      "진출 활동이 1회성 이벤트가 아니라 '연간 계획'으로 운영된다",
+    ]},
+  { n:5, name:"실매출", title:"5단 · 실매출 시장", sub:"중국이 행사 무대가 아니라 실제 매출처가 되는 단계",
+    items:[
+      "중국에서 실제 매출(수출·납품)이 발생하고 있다",
+      "중국 고객·파트너와 반복 거래(재구매·추가계약)가 있다",
+      "중국 매출 비중을 수치로 파악하고 있다",
+      "중국 의존도 리스크(집중·정책·경쟁)에 대한 대비책이 있다",
+      "중국 외 시장(동남아·미국 등)으로 확장을 병행하고 있다",
+    ]},
+];
+
+const NEXT_ACTION = {
+  1:{t:"대회 캘린더를 만든다", d:"향후 6개월 中·한중일 창업대회 일정을 한 장으로 정리하고, 한성대 산학협력단·캠퍼스타운이 유치하는 대회 일정을 문의하세요. 입장권이 어디서 열리는지부터 아는 게 1단입니다."},
+  2:{t:"중문·영문 IR 한 장 + 48시간 룰", d:"중국 심사위원이 30초에 이해할 한 장을 만들고, 행사에서 만난 사람과 48시간 내 후속 연락한다는 규칙을 미리 정하세요. 입상의 유통기한은 2주입니다."},
+  3:{t:"MOU 전환 + IP부터 점검", d:"구두 약속을 협약으로 바꾸고, 중국에 이름을 내보내기 전 상표·특허 보호 전략을 점검하세요. 산학협력단에 'IP 전략 상의' 한 줄 메일을 보내는 것부터 시작하세요."},
+  4:{t:"거점과 연결 + 연간 루틴화", d:"한성대 글로벌산학ICC 베이징 같은 거점 프로그램과 연결고리를 만들고, 진출을 1회성 이벤트가 아니라 '연간 계획'으로 전환하세요."},
+  5:{t:"리스크 관리와 다각화", d:"이미 사다리를 다 올랐습니다. 이제 과제는 진출이 아니라 중국 의존도 관리와 동남아·미국 등으로의 병행 확장입니다."},
+  0:{t:"먼저 계단 앞에 서기", d:"아직 1단 진입 전입니다. 가장 먼저 할 일은 '갈 수 있는 대회가 무엇인지' 파악하는 것. 한성대 산학협력단·캠퍼스타운에 글로벌 창업대회 일정을 문의하세요."},
+};
+
+const IND_NOTE = {
+  sw:`<b>AI·SW·플랫폼 유형</b>이라면 — 사다리 3단(공식 기록)에서 <b>데이터·알고리즘 IP</b>와 현지 서버·합작 요건을 특히 주의하세요. 중국은 SW를 '제품'이 아니라 '관계'로 들이는 시장이라, 2단(현지 파트너 연결)을 건너뛰면 5단(매출)이 열리지 않습니다.`,
+  content:`<b>콘텐츠·앱 서비스 유형</b>이라면 — 중국은 콘텐츠·앱에 <b>판호·심의 등 규제 장벽</b>이 높습니다. 혼자 뚫기 가장 어려운 영역이라, 2단(현지 파트너)과 3단(라이선스·합작 구조)을 반드시 함께 설계해야 합니다. 규제는 '회피'가 아니라 '현지 파트너로 통과'하는 게 정석입니다.`,
+  beauty:`<b>뷰티·헬스케어·소비재 유형</b>이라면 — 위생허가(NMPA)·인증·통관이 3단의 핵심입니다. 특히 기능성·의료기기성 제품은 인증 기간이 길어, 1·2단을 밟는 동안 <b>인증을 병행 착수</b>해야 진출 타이밍을 놓치지 않습니다.`,
+  deeptech:`<b>하드웨어·딥테크·제조 유형</b>이라면 — 본 강의의 디에스(반도체 검사 AI)가 가장 가까운 사례입니다. 기술 검증(대회)→현지 양산라인 레퍼런스(2·3단)→반복 납품(5단)의 경로가 잘 통합니다. <b>특허·상표 선점 방어</b>를 초기에 챙기세요.`,
+};
+
+// state
+let industry=null;
+const answers={}; // step -> count
+let order=[]; // step list to render
+
+const host=document.getElementById('stepHost');
+STEPS.forEach(st=>{
+  const div=document.createElement('div');
+  div.className='step'; div.dataset.step=st.n;
+  div.innerHTML=`
+    <div class="stepnum">STEP ${st.n} / 5</div>
+    <div class="steptitle">${st.title}</div>
+    <div class="stepsub">${st.sub}</div>
+    <div class="items">
+      ${st.items.map((t,i)=>`<div class="item" data-i="${i}"><div class="box">${CHECK}</div><div class="txt">${t}</div></div>`).join('')}
+    </div>
+    <div class="nav">
+      <button class="btn-back" data-back>이전</button>
+      <button class="btn-next" data-fwd>${st.n===5?'결과 보기':'다음'}</button>
+    </div>`;
+  host.appendChild(div);
+});
+
+// industry chips
+document.querySelectorAll('.chip').forEach(c=>{
+  c.onclick=()=>{
+    document.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));
+    c.classList.add('on'); industry=c.dataset.ind;
+    const b=document.getElementById('startBtn'); b.disabled=false; b.style.opacity='1'; b.textContent='진단 시작';
+  };
+});
+document.getElementById('startBtn').onclick=()=>goStep(1);
+
+// item toggling + nav
+document.querySelectorAll('.item').forEach(it=>{
+  it.onclick=()=>it.classList.toggle('on');
+});
+document.querySelectorAll('[data-fwd]').forEach(b=>{
+  b.onclick=()=>{
+    const cur=b.closest('.step'); const sn=parseInt(cur.dataset.step);
+    answers[sn]=cur.querySelectorAll('.item.on').length;
+    if(sn===5){ showResult(); } else { goStep(sn+1); }
+  };
+});
+document.querySelectorAll('[data-back]').forEach(b=>{
+  b.onclick=()=>{
+    const cur=b.closest('.step'); const sn=parseInt(cur.dataset.step);
+    goStep(sn===1?0:sn-1);
+  };
+});
+
+function goStep(n){
+  document.querySelectorAll('.step').forEach(s=>s.classList.remove('active'));
+  const target = n===0 ? document.querySelector('[data-step="0"]') : document.querySelector(`[data-step="${n}"]`);
+  target.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+  const pct = n===0?0:(n/6)*100;
+  document.getElementById('fill').style.width=pct+'%';
+  document.getElementById('pcnt').textContent=`${n} / 6`;
+  document.getElementById('plbl').textContent = n===0?'유형 선택':`${n}단 진단 중`;
+}
+
+function showResult(){
+  // 가장 높은, '과반(3개 이상)' 충족 단계를 현재 위치로
+  let stage=0;
+  for(let i=1;i<=5;i++){ if((answers[i]||0)>=3) stage=i; }
+  // ladder
+  const lad=document.getElementById('ladder'); lad.innerHTML='';
+  for(let i=1;i<=5;i++){
+    const r=document.createElement('div'); r.className='rung';
+    r.style.height=(28+i*18)+'%';
+    if(i<stage) r.className+=' done';
+    if(i===stage) r.className+=' you';
+    r.innerHTML=`<span>${i}단</span>`;
+    lad.appendChild(r);
+  }
+  const names={0:"계단 앞",1:"입장권",2:"협상 테이블",3:"공식 기록",4:"거점",5:"실매출 시장"};
+  const descs={
+    0:"아직 사다리에 오르기 전입니다. 좋은 출발점이에요 — 디에스도, 희랩도 여기서 시작했습니다.",
+    1:"입장권을 손에 넣는 단계입니다. 중국이 당신을 '검증된 팀'으로 보기 시작했습니다.",
+    2:"신뢰를 돈·파트너로 바꾸는 단계입니다. 트로피에서 멈추지 않는 게 핵심입니다.",
+    3:"관계가 서류와 공식 기록이 되는 단계입니다. 제도가 당신을 기억하기 시작합니다.",
+    4:"반복 진입의 베이스캠프를 갖춘 단계입니다. 1회성 진출과는 차원이 다릅니다.",
+    5:"중국이 매출처가 된 단계입니다. 이제 과제는 진출이 아니라 다각화입니다.",
+  };
+  document.getElementById('vStage').textContent = stage===0?"계단 앞":`${stage}단`;
+  document.getElementById('vName').textContent = names[stage];
+  document.getElementById('vDesc').textContent = descs[stage];
+  const na = NEXT_ACTION[stage===5?5:stage] || NEXT_ACTION[0];
+  const nextStage = stage===0?0:(stage===5?5:stage);
+  const act = stage===5?NEXT_ACTION[5]:NEXT_ACTION[stage===0?0:stage];
+  document.getElementById('aTitle').textContent = act.t;
+  document.getElementById('aDesc').textContent = act.d;
+  document.getElementById('indNote').innerHTML = IND_NOTE[industry]||'';
+  document.getElementById('fill').style.width='100%';
+  document.getElementById('pcnt').textContent='완료';
+  document.getElementById('plbl').textContent='진단 완료';
+  window._result={stage,industry,answers};
+  document.querySelectorAll('.step').forEach(s=>s.classList.remove('active'));
+  document.querySelector('[data-step="result"]').classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function downloadResult(){
+  const r=window._result||{}; const indN={sw:"AI·SW·플랫폼",content:"콘텐츠·앱",beauty:"뷰티·헬스케어·소비재",deeptech:"하드웨어·딥테크"};
+  const lines=[
+    "중국 진출 사다리 자가진단 결과",
+    "================================",
+    "회사 유형: "+(indN[r.industry]||"-"),
+    "현재 위치: "+(r.stage===0?"계단 앞 (1단 진입 전)":r.stage+"단"),
+    "",
+    "단계별 충족 개수 (5개 중):",
+    "  1단 입장권   : "+((r.answers&&r.answers[1])||0),
+    "  2단 협상     : "+((r.answers&&r.answers[2])||0),
+    "  3단 공식기록 : "+((r.answers&&r.answers[3])||0),
+    "  4단 거점     : "+((r.answers&&r.answers[4])||0),
+    "  5단 실매출   : "+((r.answers&&r.answers[5])||0),
+    "",
+    "다음 한 칸 액션: "+document.getElementById('aTitle').textContent,
+    document.getElementById('aDesc').textContent,
+    "",
+    "— 이정훈 · 한성대학교 산학협력단장",
+  ];
+  const blob=new Blob([lines.join("\n")],{type:"text/plain;charset=utf-8"});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download="중국진출_진단결과.txt"; a.click();
+}
+</script>
+</body>
+</html>
